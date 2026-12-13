@@ -2,7 +2,7 @@
 // steps, score, hearts), side panel (fog minimap with explored %,
 // objective checklist, tool charges, oil/stamina/alert meters) and
 // the bottom control strip. If a system exists, it is counted here.
-import { SIDE, drawMinimap } from "./render-maze.js";
+import { SIDE, VIEW, CELL, drawMinimap } from "./render-maze.js";
 import { exploredPercent } from "./fog-map.js";
 import { alertLabel } from "./sentries.js";
 import { KEY_COLORS } from "./floor-table.js";
@@ -79,7 +79,7 @@ export function objectiveRows(state) {
     ["Keys " + keysGot + "/" + keysTotal + " · doors " + state.doorsOpened + "/" + keysTotal, state.doorsOpened >= keysTotal],
     ["Gems " + state.gemsFound + "/" + state.spec.gems + " (dead ends pay)", state.gemsFound >= state.spec.gems],
     ["Map explored " + exploredPercent(state.fog) + "% / 60%", exploredPercent(state.fog) >= 60],
-    ["Beat par " + fmtTime(state.spec.par) + " for 3 stars", state.elapsed <= state.spec.par],
+    ["Beat par " + fmtTime(state.spec.par) + " for 3 stars", state.floorCleared && state.elapsed <= state.spec.par],
     ["Wrong turns " + state.wrongTurns + " · walls picked " + state.wallsBroken, false],
   ];
 }
@@ -163,7 +163,10 @@ export function drawExitArrow(ctx, state, cam, t) {
   // always findable, the route to it is the game.
   const dx = state.maze.exit.x + 0.5 - state.player.x;
   const dy = state.maze.exit.y + 0.5 - state.player.y;
-  const onScreen = Math.abs(dx) < cam.vw / 2 && Math.abs(dy) < cam.vh / 2;
+  const gateX = VIEW.x + (state.maze.exit.x - cam.x) * CELL;
+  const gateY = VIEW.y + (state.maze.exit.y - cam.y) * CELL;
+  const onScreen = gateX > VIEW.x - CELL && gateX < VIEW.x + VIEW.w
+    && gateY > VIEW.y - CELL && gateY < VIEW.y + VIEW.h;
   if (onScreen) return;
   const angle = Math.atan2(dy, dx);
   const cx = 16 + 836 / 2, cy = 76 + 556 / 2;
