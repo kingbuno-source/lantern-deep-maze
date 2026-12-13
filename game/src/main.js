@@ -289,59 +289,77 @@ function stageAt(floorNumber, fraction, patch) {
   state.moving = true;
   return state;
 }
+// Place a staged warden on the nearest real corridor cell to a target
+// offset from the player, so it never stands inside a wall.
+function stageWarden(index, dx, dy, mode, seesPlayer) {
+  const sentry = state.sentries[index];
+  if (!sentry) return;
+  const tx = Math.floor(state.player.x) + dx, ty = Math.floor(state.player.y) + dy;
+  let best = null, bestDist = 1e9;
+  for (let y = 1; y < state.maze.h - 1; y++) for (let x = 1; x < state.maze.w - 1; x++) {
+    if (state.maze.grid[y * state.maze.w + x] !== 0) continue;
+    const d = Math.hypot(x - tx, y - ty);
+    if (d < bestDist) { bestDist = d; best = { x, y }; }
+  }
+  sentry.x = best.x + 0.5;
+  sentry.y = best.y + 0.5;
+  sentry.mode = mode;
+  sentry.seesPlayer = seesPlayer;
+  sentry.facing = Math.atan2(state.player.y - sentry.y, state.player.x - sentry.x);
+}
 function stageShot(name) {
   if (name === "cover") {
-    stageAt(7, 0.46, {
+    stageAt(7, 0.52, {
       score: 12840, steps: 486, floorSteps: 118, elapsed: 96, totalElapsed: 612,
       clock: 144, lives: 3, gemsFound: 7, doorsOpened: 1, wrongTurns: 4,
-      wallsBroken: 1, oil: 68, stamina: 74, alert: 62,
-      message: "SPOTTED — WARDEN W2 HAS YOUR LANTERN LIGHT!",
+      wallsBroken: 1, oil: 68, stamina: 68, alert: 65, hurtCooldown: 8,
+      message: "SPOTTED — A WARDEN HAS YOUR LANTERN LIGHT!",
     });
+    // Explored ground from the walk in, plus a scouted stretch ahead:
+    // the minimap sits mid-fill, the way a real run looks here.
+    revealPath(state.fog, state.maze,
+      state.maze.solution.slice(0, Math.floor(state.maze.solution.length * 0.8)), 4.2);
     state.keysHeld = { silver: 1 };
     state.items.filter((i) => i.kind === "key").slice(0, 2).forEach((i) => { i.taken = true; });
     state.items.filter((i) => i.kind === "gem").slice(0, 7).forEach((i) => { i.taken = true; });
     const doors = [...state.doors.values()];
     if (doors[0]) doors[0].locked = false;
-    // Bring two wardens into frame, one already chasing.
-    const p = state.player;
-    if (state.sentries[0]) Object.assign(state.sentries[0],
-      { x: p.x + 4.5, y: p.y - 2.5, mode: "chase", seesPlayer: true, facing: 2.6 });
-    if (state.sentries[1]) Object.assign(state.sentries[1],
-      { x: p.x - 5.5, y: p.y + 3.5, mode: "patrol", facing: 0.4 });
+    stageWarden(0, 5, -3, "chase", true);
+    stageWarden(1, -6, 4, "patrol", false);
     say(useCompass(state));
-    state.message = "SPOTTED — WARDEN W1 HAS YOUR LANTERN LIGHT!";
+    state.message = "SPOTTED — WARDEN W" + state.sentries[0].id + " HAS YOUR LANTERN LIGHT!";
   } else if (name === "keys") {
     stageAt(4, 0.30, {
       score: 5120, steps: 231, floorSteps: 64, elapsed: 58, totalElapsed: 301,
       clock: 137, lives: 4, gemsFound: 4, doorsOpened: 0, wrongTurns: 2,
-      oil: 82, stamina: 100, alert: 18,
-      message: "SILVER KEY IN HAND — THE SILVER DOOR IS 9 CELLS ON",
+      oil: 82, stamina: 100, alert: 24, hurtCooldown: 8,
+      message: "BRONZE + SILVER KEYS IN HAND — DOORS AHEAD",
     });
     state.keysHeld = { bronze: 1, silver: 1 };
     state.items.filter((i) => i.kind === "key").forEach((i) => { i.taken = true; });
     state.items.filter((i) => i.kind === "gem").slice(0, 4).forEach((i) => { i.taken = true; });
-    if (state.sentries[0]) Object.assign(state.sentries[0],
-      { x: state.player.x + 6.5, y: state.player.y + 2.5, facing: 3.4 });
+    stageWarden(0, 6, 3, "patrol", false);
+    stageWarden(1, 8, 5, "patrol", false);
+    say(useCompass(state));
+    state.message = "BRONZE + SILVER KEYS IN HAND — DOORS AHEAD";
   } else if (name === "deep") {
     stageAt(11, 0.62, {
       score: 21960, steps: 1042, floorSteps: 203, elapsed: 171, totalElapsed: 1480,
       clock: 159, lives: 2, gemsFound: 11, doorsOpened: 3, wrongTurns: 9,
-      wallsBroken: 3, oil: 23, stamina: 41, alert: 92, dashing: true,
+      wallsBroken: 3, oil: 24, stamina: 25, alert: 98, hurtCooldown: 8,
       message: "HUNTED — OIL LOW, DASH FOR THE TORCH!",
     });
+    revealPath(state.fog, state.maze,
+      state.maze.solution.slice(0, Math.floor(state.maze.solution.length * 0.85)), 3.9);
     state.keysHeld = { ruby: 1 };
     state.items.filter((i) => i.kind === "key").forEach((i) => { i.taken = true; });
     state.items.filter((i) => i.kind === "gem").slice(0, 11).forEach((i) => { i.taken = true; });
     [...state.doors.values()].slice(0, 3).forEach((d) => { d.locked = false; });
-    const p = state.player;
-    if (state.sentries[0]) Object.assign(state.sentries[0],
-      { x: p.x - 3.5, y: p.y - 1.5, mode: "chase", seesPlayer: true, facing: 0.3 });
-    if (state.sentries[1]) Object.assign(state.sentries[1],
-      { x: p.x + 5.5, y: p.y + 3.5, mode: "chase", seesPlayer: true, facing: -2.4 });
-    if (state.sentries[2]) Object.assign(state.sentries[2],
-      { x: p.x + 1.5, y: p.y - 5.5, mode: "patrol", facing: 1.8 });
+    stageWarden(0, -5, -2, "chase", true);
+    stageWarden(1, 6, 4, "chase", true);
+    stageWarden(2, 2, -6, "patrol", false);
     say(useCompass(state));
-    state.message = "HUNTED — OIL 23/100, DASH FOR THE TORCH!";
+    state.message = "HUNTED — OIL LOW, DASH FOR THE TORCH!";
   } else if (name === "finish") {
     stageAt(7, 0.985, {
       score: 14180, steps: 612, floorSteps: 244, elapsed: 132, totalElapsed: 744,
@@ -353,6 +371,7 @@ function stageShot(name) {
     [...state.doors.values()].forEach((d) => { d.locked = false; });
     revealPath(state.fog, state.maze, state.maze.solution, 3.2);
     clearFloor();
+    state.exitDistance = 0;
   }
 }
 const shot = new URLSearchParams(location.search).get("shot");
