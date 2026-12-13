@@ -21,13 +21,16 @@ export const KEY_COLORS = [
   { id: "gold",   label: "GOLD",   fill: "#ffd84d", dark: "#8a6a10" },
   { id: "ruby",   label: "RUBY",   fill: "#ff5d73", dark: "#7d1f31" },
 ];
+// Corridors are bright carved parchment on every floor; walls are the
+// deep saturated mass. The hue changes per floor, the contrast never
+// does, so the path network reads at thumbnail size on all 12 floors.
 export const THEMES = [
-  { wall: "#31456e", wallTop: "#4a6396", wallDark: "#1c2a47", floorA: "#16213a", floorB: "#111a2e", accent: "#ffb84d" },
-  { wall: "#3d3a6e", wallTop: "#5c579c", wallDark: "#232147", floorA: "#1a1838", floorB: "#131126", accent: "#ffd84d" },
-  { wall: "#14505a", wallTop: "#1f7a87", wallDark: "#0a3038", floorA: "#0d2b33", floorB: "#092127", accent: "#7df0d4" },
-  { wall: "#5a3a1e", wallTop: "#8a5c2e", wallDark: "#38220f", floorA: "#2b1d10", floorB: "#211609", accent: "#ffc46b" },
-  { wall: "#4a2140", wallTop: "#71355f", wallDark: "#2d1226", floorA: "#251126", floorB: "#1a0b1c", accent: "#ff9ecb" },
-  { wall: "#243b2e", wallTop: "#39634a", wallDark: "#14241b", floorA: "#12241a", floorB: "#0c1a12", accent: "#b6ff8a" },
+  { wall: "#24366b", wallTop: "#5b7fd6", wallDark: "#101c3d", floorA: "#f6e3b4", floorB: "#ecd29b", grout: "#b98d4f", accent: "#ffb84d" },
+  { wall: "#3a2470", wallTop: "#8a63e8", wallDark: "#1d1140", floorA: "#f3e2c2", floorB: "#e9d0a4", grout: "#a97f52", accent: "#ffd84d" },
+  { wall: "#0a4a56", wallTop: "#22b8c4", wallDark: "#052a33", floorA: "#f6e7bc", floorB: "#eed9a2", grout: "#b08a4e", accent: "#7df0d4" },
+  { wall: "#4a2a10", wallTop: "#e08a35", wallDark: "#2a1708", floorA: "#f8e8c0", floorB: "#f0d8a2", grout: "#ba8c4e", accent: "#ffc46b" },
+  { wall: "#571b4a", wallTop: "#e04fa8", wallDark: "#2e0d28", floorA: "#f5e3c4", floorB: "#ecd2a6", grout: "#ac8254", accent: "#ff9ecb" },
+  { wall: "#14402a", wallTop: "#3fae6a", wallDark: "#08231a", floorA: "#f4e6ba", floorB: "#ead39c", grout: "#ad874c", accent: "#b6ff8a" },
 ];
 export function floorSpec(floorNumber) {
   return FLOORS[Math.max(1, Math.min(FLOORS.length, floorNumber)) - 1];
